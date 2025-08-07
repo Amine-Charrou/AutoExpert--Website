@@ -1,0 +1,171 @@
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Car, Menu, Phone, Calendar, User, Star, Wrench, LogOut } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+
+const Header = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const location = useLocation();
+  const { user, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+  };
+
+  const navItems = [
+    { href: '/', label: 'Accueil', icon: Car },
+    { href: '/rdv', label: 'Réserver RDV', icon: Calendar },
+    { href: '/espace-client', label: 'Mon Espace', icon: User },
+    { href: '/satisfaction', label: 'Satisfaction', icon: Star },
+    { href: '/maintenance', label: 'Maintenance', icon: Wrench },
+  ];
+
+  const isActive = (path: string) => location.pathname === path;
+
+  return (
+    <header className="fixed top-0 left-0 right-0 z-50 glass-effect border-b border-white/10 shadow-lg">
+      <div className="container mx-auto px-8 py-6">
+        <div className="grid grid-cols-3 items-center">
+          {/* Logo - Left */}
+          <div className="flex justify-start">
+            <Link to="/" className="flex items-center space-x-4 group interactive-hover">
+              <div className="p-3 bg-primary rounded-xl glow-primary group-hover:glow-primary-strong transition-all duration-300 group-hover:scale-105">
+                <Car className="h-6 w-6 text-primary-foreground" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors duration-300">AutoExpert</h1>
+                <p className="text-xs text-muted-foreground">Agence Automobile</p>
+              </div>
+            </Link>
+          </div>
+
+          {/* Desktop Navigation - Center */}
+          <div className="flex justify-center">
+            <nav className="hidden lg:flex items-center space-x-8">
+              {navItems.map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    className={`group flex items-center space-x-3 px-5 py-3 rounded-xl font-medium transition-all duration-300 relative ${
+                      index === 0 ? 'ml-12' : ''
+                    } ${
+                      isActive(item.href)
+                        ? 'bg-primary/10 text-primary'
+                        : 'text-foreground hover:text-primary hover:bg-primary/5'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 group-hover:scale-110 transition-transform duration-300" />
+                    <span className="text-sm whitespace-nowrap">{item.label}</span>
+                    <div className={`absolute bottom-0 left-1/2 transform -translate-x-1/2 h-0.5 bg-primary transition-all duration-300 ${
+                      isActive(item.href) ? 'w-full' : 'w-0 group-hover:w-full'
+                    }`}></div>
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Contact Button and Auth - Right */}
+          <div className="flex justify-end">
+            <div className="hidden lg:flex items-center space-x-6">
+              {user ? (
+                <Button
+                  onClick={handleSignOut}
+                  variant="outline"
+                  size="lg"
+                  className="border-destructive/30 text-destructive hover:bg-destructive hover:text-destructive-foreground hover:border-destructive transition-all duration-300 hover:shadow-lg hover:shadow-destructive/20 backdrop-blur-sm bg-white/5 px-5 py-3"
+                >
+                  <LogOut className="h-4 w-4 mr-2" />
+                  <span className="font-medium">Déconnexion</span>
+                </Button>
+              ) : (
+                <Button asChild size="lg" className="btn-primary px-6 py-3 font-medium shadow-lg hover:shadow-xl transition-all duration-300">
+                  <Link to="/auth" className="flex items-center space-x-2">
+                    <User className="h-4 w-4" />
+                    <span>Connexion</span>
+                  </Link>
+                </Button>
+              )}
+            </div>
+            
+            {/* Mobile Menu */}
+            <Sheet open={isOpen} onOpenChange={setIsOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="lg" className="lg:hidden hover:bg-white/10 transition-all duration-300">
+                  <Menu className="h-6 w-6" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-80 glass-effect border-l border-white/10">
+                <div className="flex flex-col space-y-8 mt-8">
+                  <div className="flex items-center space-x-3 pb-6 border-b border-border/30">
+                    <div className="p-3 bg-primary rounded-xl glow-primary">
+                      <Car className="h-6 w-6 text-primary-foreground" />
+                    </div>
+                    <div>
+                      <h2 className="font-bold text-lg">AutoExpert</h2>
+                      <p className="text-sm text-muted-foreground">Agence Automobile</p>
+                    </div>
+                  </div>
+                  
+                  <nav className="flex flex-col space-y-3">
+                    {navItems.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.href}
+                          to={item.href}
+                          onClick={() => setIsOpen(false)}
+                          className={`flex items-center space-x-4 px-5 py-4 rounded-xl transition-all duration-300 font-medium ${
+                            isActive(item.href)
+                              ? 'bg-primary/10 text-primary border border-primary/20'
+                              : 'text-foreground hover:bg-white/5 hover:text-primary'
+                          }`}
+                        >
+                          <Icon className="h-5 w-5" />
+                          <span>{item.label}</span>
+                        </Link>
+                      );
+                    })}
+                  </nav>
+
+                  <div className="space-y-4 pt-4">
+                    <Button asChild className="w-full btn-primary py-3 font-medium">
+                      <a href="tel:0123456789" className="flex items-center justify-center space-x-3">
+                        <Phone className="h-4 w-4" />
+                        <span>01 23 45 67 89</span>
+                      </a>
+                    </Button>
+
+                    {user ? (
+                      <Button
+                        onClick={handleSignOut}
+                        variant="outline"
+                        className="w-full border-destructive/30 text-destructive hover:bg-destructive hover:text-destructive-foreground py-3 font-medium"
+                      >
+                        <LogOut className="h-4 w-4 mr-3" />
+                        Déconnexion
+                      </Button>
+                    ) : (
+                      <Button asChild className="w-full btn-primary py-3 font-medium">
+                        <Link to="/auth" className="flex items-center justify-center space-x-3">
+                          <User className="h-4 w-4" />
+                          <span>Connexion</span>
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+export default Header;
